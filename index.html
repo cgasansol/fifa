@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Live Stream: Argentina vs Spain | FIFA World Cup 26™</title>
     
-    <!-- Premium Fonts -->
+    <!-- Premium Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- IMPORTANT: Only using Shaka Core. Removed UI library entirely to prevent any controls from showing -->
+    <!-- Shaka Player Core (No UI) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.min.js"></script>
 
     <style>
@@ -62,23 +63,104 @@
         }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-        /* Video Player Wrapper (Strictly No Interactions) */
+        /* ==========================================
+           16:9 VIDEO PLAYER SETTINGS
+           ========================================== */
         .player-wrapper {
-            width: 100%; background: #000; border-radius: 12px; overflow: hidden;
-            border: 1px solid rgba(255,255,255,0.1); aspect-ratio: 16 / 9;
-            /* Prevents any click or touch event on the video area */
-            pointer-events: none; 
+            width: 100%; background: #000; border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            position: relative;
         }
         
+        .video-container {
+            width: 100%; aspect-ratio: 16 / 9; 
+            pointer-events: none;
+            background: #000;
+        }
+
         video { 
-            width: 100%; height: 100%; object-fit: cover;
+            width: 100%; height: 100%; 
+            object-fit: contain; 
             outline: none; border: none;
+        }
+
+        .player-wrapper:fullscreen .video-container,
+        .player-wrapper:-webkit-full-screen .video-container {
+            width: 100vw; height: 100vh; aspect-ratio: auto;
+        }
+
+        /* ==========================================
+           HIGH-BRIGHTNESS RANDOM WATERMARK
+           ========================================== */
+        .watermark {
+            position: absolute;
+            bottom: 27px; /* Position Maintained */
+            right: 87px;  /* Position Maintained */
+            font-size: 0.8rem; /* Size Maintained */
+            font-weight: 900;
+            z-index: 10;
+            pointer-events: none;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,1)); /* Base strong shadow for visibility */
+        }
+
+        /* GOURAB - Bright White Base with Extreme Highlight */
+        .wm-first {
+            background: linear-gradient(45deg, 
+                rgba(255,255,255,0.4) 30%, 
+                rgba(255,255,255,1) 50%, /* Pure White Core */
+                rgba(255,255,255,0.4) 70%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* LAYAK - Deep Magenta Base with Bright Pink Highlight */
+        .wm-last {
+            background: linear-gradient(45deg, 
+                rgba(227,0,95,0.6) 30%, 
+                #ff4d94 50%, /* Glowing Neon Pink Core */
+                rgba(227,0,95,0.6) 70%);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-left: 5px;
+        }
+
+        /* The 5 Random Directions Defined in CSS */
+        @keyframes shineLTR  { 0% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        @keyframes shineRTL  { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+        @keyframes shineTTB  { 0% { background-position: 50% 0%; } 100% { background-position: 50% 100%; } }
+        @keyframes shineBTT  { 0% { background-position: 50% 100%; } 100% { background-position: 50% 0%; } }
+        @keyframes shineDiag { 0% { background-position: 100% 100%; } 100% { background-position: 0% 0%; } }
+
+        /* Occasional Super Glow Effect */
+        @keyframes superGlow {
+            0%, 100% { filter: drop-shadow(2px 2px 4px rgba(0,0,0,1)) drop-shadow(0 0 0px rgba(255,255,255,0)); transform: scale(1); }
+            50% { filter: drop-shadow(2px 2px 4px rgba(0,0,0,1)) drop-shadow(0 0 15px rgba(255,255,255,0.9)); transform: scale(1.05); }
+        }
+
+        /* CUSTOM FULLSCREEN BUTTON */
+        .custom-fs-btn {
+            position: absolute; bottom: 15px; right: 15px; 
+            background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255,255,255,0.2);
+            color: white; padding: 10px 12px; border-radius: 6px;
+            cursor: pointer; z-index: 10; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .custom-fs-btn:hover {
+            background: var(--primary-magenta); border-color: var(--primary-magenta);
         }
 
         /* Footer Credit */
         .footer {
             background-color: var(--panel-bg); padding: 20px; text-align: center;
-            border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.95rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.95rem; width: 100%;
         }
         .footer strong { color: var(--primary-cyan); }
         .footer .company { color: var(--primary-magenta); font-weight: 700; }
@@ -87,6 +169,20 @@
             .scoreboard { flex-direction: column; gap: 15px; padding: 15px; }
             .team { font-size: 1.2rem; }
             .score-box h2 { font-size: 2rem; }
+            .custom-fs-btn { padding: 8px 10px; font-size: 0.9rem; }
+            
+            /* Responsive watermark */
+            .watermark {
+                font-size: 0.65rem; 
+                bottom: 20px; 
+                right: 72px; 
+            }
+
+            .footer {
+                width: 90%; margin: 0 auto 30px auto; border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.05); padding: 15px;
+                font-size: 0.85rem; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            }
         }
     </style>
 </head>
@@ -97,7 +193,7 @@
     </header>
 
     <main class="container">
-        <!-- Dynamic Live Scoreboard -->
+        <!-- Scoreboard -->
         <div class="scoreboard">
             <div class="team">
                 <span>ARG</span>
@@ -119,10 +215,22 @@
             </div>
         </div>
 
-        <!-- Naked Video Element -->
-        <div class="player-wrapper">
-            <!-- No controls attribute, muted required for autoplay policies -->
-            <video id="video" autoplay muted playsinline></video>
+        <!-- Video Player -->
+        <div class="player-wrapper" id="player-wrapper">
+            <div class="video-container">
+                <video id="video" autoplay muted playsinline></video>
+            </div>
+            
+            <!-- Highly Animated & Shiny Watermark -->
+            <div class="watermark" id="wm-container">
+                <span class="wm-first" id="wm-first">GOURAB</span>
+                <span class="wm-last" id="wm-last">LAYAK</span>
+            </div>
+
+            <!-- Fullscreen Button -->
+            <button class="custom-fs-btn" id="fs-btn" title="Full Screen">
+                <i class="fa-solid fa-expand"></i>
+            </button>
         </div>
     </main>
 
@@ -131,50 +239,130 @@
     </footer>
 
     <script>
-        // Copy/Inspect Protection
         document.onkeydown = function(e) {
             if (e.ctrlKey && [67, 86, 85, 117, 83].includes(e.keyCode)) return false;
             if (e.keyCode === 123) return false;
         };
 
-        // Real-Time Score Updater
+        // Score logic
         async function fetchLiveScore() {
             try {
-                // Future API logic goes here
                 const mockApiData = { homeScore: 0, awayScore: 0, status: '● LIVE 14\'' };
                 document.getElementById('home-score').innerText = mockApiData.homeScore;
                 document.getElementById('away-score').innerText = mockApiData.awayScore;
                 document.getElementById('match-time').innerText = mockApiData.status;
-            } catch (error) {
-                console.error("Live score fetch failed", error);
-            }
+            } catch (error) {}
         }
         fetchLiveScore();
         setInterval(fetchLiveScore, 60000); 
 
         // ==========================================
-        // SHAKA PLAYER (CORE ONLY) - NO CONTROLS
+        // ADVANCED RANDOM WATERMARK ANIMATION LOGIC
         // ==========================================
+        function triggerRandomWatermarkAnim() {
+            const wmFirst = document.getElementById('wm-first');
+            const wmLast = document.getElementById('wm-last');
+            const wmContainer = document.getElementById('wm-container');
+
+            // 1. Random Direction
+            const animations = ['shineLTR', 'shineRTL', 'shineTTB', 'shineBTT', 'shineDiag'];
+            const anim = animations[Math.floor(Math.random() * animations.length)];
+            
+            // 2. Random Speed (between 0.8s very fast, to 3.5s very slow)
+            const duration = (Math.random() * 2.7 + 0.8).toFixed(2);
+            
+            // 3. Random Style of movement
+            const easings = ['linear', 'ease-in-out', 'ease-out'];
+            const ease = easings[Math.floor(Math.random() * easings.length)];
+
+            // Apply Random Shine
+            wmFirst.style.animation = `${anim} ${duration}s ${ease}`;
+            wmLast.style.animation = `${anim} ${duration}s ${ease}`;
+
+            // 4. Random Surprise Glow (30% chance to flash brightly)
+            if (Math.random() > 0.7) {
+                wmContainer.style.animation = `superGlow ${duration}s ease-in-out`;
+            } else {
+                wmContainer.style.animation = 'none';
+            }
+
+            // Calculate wait time before NEXT random animation (Random pause of 0.5s to 3s)
+            const waitTime = (parseFloat(duration) * 1000) + (Math.random() * 2500 + 500);
+
+            // Reset and Re-trigger
+            setTimeout(() => {
+                wmFirst.style.animation = 'none';
+                wmLast.style.animation = 'none';
+                wmContainer.style.animation = 'none';
+                
+                // Force browser reflow to ensure clean restart
+                void wmContainer.offsetWidth; 
+                
+                setTimeout(triggerRandomWatermarkAnim, 50);
+            }, waitTime);
+        }
+        
+        // Start the random animation system 1 second after page load
+        setTimeout(triggerRandomWatermarkAnim, 1000);
+
+        // ==========================================
+        // FULLSCREEN & AUTO ROTATION
+        // ==========================================
+        const playerWrapper = document.getElementById('player-wrapper');
+        const fsBtn = document.getElementById('fs-btn');
+        const fsIcon = fsBtn.querySelector('i');
+
+        fsBtn.addEventListener('click', async () => {
+            if (!document.fullscreenElement) {
+                if (playerWrapper.requestFullscreen) {
+                    await playerWrapper.requestFullscreen();
+                } else if (playerWrapper.webkitRequestFullscreen) {
+                    await playerWrapper.webkitRequestFullscreen();
+                }
+                try {
+                    if (screen.orientation && screen.orientation.lock) {
+                        await screen.orientation.lock('landscape');
+                    }
+                } catch (e) {}
+            } else {
+                if (document.exitFullscreen) {
+                    await document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    await document.webkitExitFullscreen();
+                }
+                try {
+                    if (screen.orientation && screen.orientation.unlock) {
+                        screen.orientation.unlock();
+                    }
+                } catch (e) {}
+            }
+        });
+
+        document.addEventListener('fullscreenchange', updateIcon);
+        document.addEventListener('webkitfullscreenchange', updateIcon);
+
+        function updateIcon() {
+            if (document.fullscreenElement) {
+                fsIcon.classList.remove('fa-expand');
+                fsIcon.classList.add('fa-compress');
+            } else {
+                fsIcon.classList.remove('fa-compress');
+                fsIcon.classList.add('fa-expand');
+            }
+        }
+
+        // Shaka Player Initialize
         const manifestUri = 'https://d3eyhgoylams0m.cloudfront.net/v1/manifest/93ce20f0f52760bf38be911ff4c91ed02aa2fd92/ed7bd2c7-8d10-4051-b397-2f6b90f99acb/cfda9e65-4e9d-4b38-8979-d1d593de8ab8/4.m3u8';
 
         async function initPlayer() {
-            // Install built-in polyfills to patch browser incompatibilities.
             shaka.polyfill.installAll();
-
             if (shaka.Player.isBrowserSupported()) {
                 const video = document.getElementById('video');
-                // Initialize the core player only (No UI Overlay)
                 const player = new shaka.Player(video);
-
-                player.addEventListener('error', (e) => console.error('Shaka Error:', e.detail));
-
                 try {
                     await player.load(manifestUri);
-                    // Force play in case browser autoplay fails
                     video.play();
-                } catch (e) {
-                    console.error("Stream failed to load.");
-                }
+                } catch (e) {}
             }
         }
         
