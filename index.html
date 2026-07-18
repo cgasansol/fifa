@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Live Stream: Argentina vs Spain | FIFA World Cup 26™</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- IMPORTANT: Only using Shaka Core. Removed UI library entirely to prevent any controls from showing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/shaka-player/4.7.11/shaka-player.compiled.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --panel-bg: #1a1a1a;
+            --primary-magenta: #E3005F;
+            --primary-cyan: #00F0FF;
+            --text-main: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark); color: var(--text-main);
+            -webkit-user-select: none; user-select: none;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        /* Minimal Header */
+        .header {
+            background-color: var(--panel-bg); padding: 15px 30px; text-align: center;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+        }
+        .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: 1px; }
+        .logo span { color: var(--primary-magenta); }
+
+        /* Main Content Container */
+        .container {
+            flex: 1; width: 100%; max-width: 1000px; margin: 0 auto;
+            padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 25px;
+        }
+
+        /* Clean Scoreboard */
+        .scoreboard {
+            width: 100%; background: var(--panel-bg); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px; padding: 20px; display: flex; justify-content: center;
+            align-items: center; gap: 30px;
+        }
+
+        .team { display: flex; align-items: center; gap: 15px; font-size: 1.5rem; font-weight: 800; }
+        .team img { width: 50px; border-radius: 4px; }
+
+        .score-box { display: flex; align-items: center; gap: 15px; }
+        .score-box h2 { font-size: 2.5rem; font-weight: 900; margin: 0; line-height: 1; }
+        
+        .score-center { text-align: center; }
+        .live-badge {
+            color: var(--primary-cyan); font-size: 0.85rem; font-weight: 700;
+            letter-spacing: 1px; animation: blink 1.5s infinite; margin-bottom: 5px;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        /* Video Player Wrapper (Strictly No Interactions) */
+        .player-wrapper {
+            width: 100%; background: #000; border-radius: 12px; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1); aspect-ratio: 16 / 9;
+            /* Prevents any click or touch event on the video area */
+            pointer-events: none; 
+        }
+        
+        video { 
+            width: 100%; height: 100%; object-fit: cover;
+            outline: none; border: none;
+        }
+
+        /* Footer Credit */
+        .footer {
+            background-color: var(--panel-bg); padding: 20px; text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.95rem;
+        }
+        .footer strong { color: var(--primary-cyan); }
+        .footer .company { color: var(--primary-magenta); font-weight: 700; }
+
+        @media (max-width: 600px) {
+            .scoreboard { flex-direction: column; gap: 15px; padding: 15px; }
+            .team { font-size: 1.2rem; }
+            .score-box h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <header class="header">
+        <div class="logo">FIFA<span>26</span> LIVE MATCH</div>
+    </header>
+
+    <main class="container">
+        <!-- Dynamic Live Scoreboard -->
+        <div class="scoreboard">
+            <div class="team">
+                <span>ARG</span>
+                <img src="https://flagcdn.com/w160/ar.png" alt="Argentina">
+            </div>
+            
+            <div class="score-center">
+                <div class="live-badge" id="match-time">● LIVE</div>
+                <div class="score-box">
+                    <h2 id="home-score">0</h2>
+                    <h2>-</h2>
+                    <h2 id="away-score">0</h2>
+                </div>
+            </div>
+
+            <div class="team">
+                <img src="https://flagcdn.com/w160/es.png" alt="Spain">
+                <span>ESP</span>
+            </div>
+        </div>
+
+        <!-- Naked Video Element -->
+        <div class="player-wrapper">
+            <!-- No controls attribute, muted required for autoplay policies -->
+            <video id="video" autoplay muted playsinline></video>
+        </div>
+    </main>
+
+    <footer class="footer">
+        Created and designed by <strong>Gourab Layak</strong>, <span class="company">Nexus Infotech Pvt Ltd</span>
+    </footer>
+
+    <script>
+        // Copy/Inspect Protection
+        document.onkeydown = function(e) {
+            if (e.ctrlKey && [67, 86, 85, 117, 83].includes(e.keyCode)) return false;
+            if (e.keyCode === 123) return false;
+        };
+
+        // Real-Time Score Updater
+        async function fetchLiveScore() {
+            try {
+                // Future API logic goes here
+                const mockApiData = { homeScore: 0, awayScore: 0, status: '● LIVE 14\'' };
+                document.getElementById('home-score').innerText = mockApiData.homeScore;
+                document.getElementById('away-score').innerText = mockApiData.awayScore;
+                document.getElementById('match-time').innerText = mockApiData.status;
+            } catch (error) {
+                console.error("Live score fetch failed", error);
+            }
+        }
+        fetchLiveScore();
+        setInterval(fetchLiveScore, 60000); 
+
+        // ==========================================
+        // SHAKA PLAYER (CORE ONLY) - NO CONTROLS
+        // ==========================================
+        const manifestUri = 'https://d3eyhgoylams0m.cloudfront.net/v1/manifest/93ce20f0f52760bf38be911ff4c91ed02aa2fd92/ed7bd2c7-8d10-4051-b397-2f6b90f99acb/cfda9e65-4e9d-4b38-8979-d1d593de8ab8/4.m3u8';
+
+        async function initPlayer() {
+            // Install built-in polyfills to patch browser incompatibilities.
+            shaka.polyfill.installAll();
+
+            if (shaka.Player.isBrowserSupported()) {
+                const video = document.getElementById('video');
+                // Initialize the core player only (No UI Overlay)
+                const player = new shaka.Player(video);
+
+                player.addEventListener('error', (e) => console.error('Shaka Error:', e.detail));
+
+                try {
+                    await player.load(manifestUri);
+                    // Force play in case browser autoplay fails
+                    video.play();
+                } catch (e) {
+                    console.error("Stream failed to load.");
+                }
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', initPlayer);
+    </script>
+</body>
+</html>
